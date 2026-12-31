@@ -528,6 +528,34 @@ html, body {
 }
 .fly-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+/* Contact page: WhatsApp and Instagram buttons */
+.social {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 18px;
+}
+.social-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.social-btn svg {
+  width: 64px;
+  height: 64px;
+  padding: 16px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  box-sizing: border-box;
+  transition: background 0.2s, transform 0.2s;
+}
+.social-btn:hover svg { background: var(--teal); transform: translateY(-3px); }
+
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1B3558">
@@ -567,6 +595,7 @@ const SITE_DATA = {
   whatsapp: "971504004409",          // رقم الواتساب بدون + ولا مسافات
   whatsappDisplay: "+971 50 400 4409",
   instagram: "hejozati",
+  instagramUrl: "https://www.instagram.com/hejozati/",   // غيّره إذا عندك رابط ثاني
   currency: "AED",
 
   // كل عرض = صورة البوستر + الأسعار (كل سعر يظهر تحت الثاني ويملك زر "خذ العرض")
@@ -745,7 +774,8 @@ const SITE_DATA = {
       cart: "السلة", cartTitle: "سلتك",
       cartEmpty: "السلة فاضية. اختار عرض وخذه.",
       total: "المجموع", close: "إغلاق",
-      whatsappMsg: "السلام عليكم، أبغى أحجز:"
+      whatsappMsg: "السلام عليكم، أبغى أحجز:",
+      waLabel: "واتساب", igLabel: "انستغرام"
     },
     en: {
       dir: "ltr",
@@ -767,7 +797,8 @@ const SITE_DATA = {
       cart: "Cart", cartTitle: "Your cart",
       cartEmpty: "Your cart is empty. Pick an offer to add it here.",
       total: "Total", close: "Close",
-      whatsappMsg: "Hello, I'd like to book:"
+      whatsappMsg: "Hello, I'd like to book:",
+      waLabel: "WhatsApp", igLabel: "Instagram"
     }
   };
 
@@ -791,6 +822,9 @@ const SITE_DATA = {
       s.parentElement.classList.toggle("has-more", more);
     });
   }
+
+  const WA_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 8.8c0 3 2.6 5.6 5.6 5.6l.9-1.1-1.9-1-.7.7c-.9-.4-1.9-1.4-2.3-2.3l.7-.7-1-1.9z" fill="currentColor" stroke="none"/></svg>';
+  const IG_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>';
 
   function t() { return T[lang]; }
   function pick(ar, en) { return lang === "en" && en ? en : ar; }
@@ -881,8 +915,10 @@ const SITE_DATA = {
     leaves.push({
       front: '<h2>' + x.contactTitle + '</h2>' +
              '<p><strong>' + x.phoneLabel + '</strong> ' + d.phone + '</p>' +
-             '<p><strong>' + x.whatsappLabel + '</strong> ' + d.whatsappDisplay + '</p>' +
-             '<p><strong>' + x.instaLabel + '</strong> ' + d.instagram + '</p>',
+             '<div class="social">' +
+               '<a class="social-btn" href="https://wa.me/' + d.whatsapp + '" target="_blank" rel="noopener" aria-label="' + x.waLabel + '">' + WA_ICON + '<span>' + x.waLabel + '</span></a>' +
+               '<a class="social-btn" href="' + d.instagramUrl + '" target="_blank" rel="noopener" aria-label="' + x.igLabel + '">' + IG_ICON + '<span>' + x.igLabel + '</span></a>' +
+             '</div>',
       back: '<h2>Hejozati Travel</h2>' +
             '<p>© ' + new Date().getFullYear() + ' ' + x.rights + '</p>',
       backClass: "end"
@@ -908,7 +944,7 @@ const SITE_DATA = {
       }
       sheet.style.zIndex = total - i;
       sheet.addEventListener("click", function (e) {
-        if (e.target.closest("button")) return;           // buttons do their own job
+        if (e.target.closest("button, a")) return;        // buttons and links do their own job
         if (e.target.classList.contains("poster")) {       // poster: open it full size
           openLightbox(e.target.src, e.target.alt);
           return;
