@@ -812,6 +812,16 @@ html, body {
 .brand-line::before { margin-bottom: 12px; }
 .brand-line::after { margin-top: 12px; }
 
+/* Reset button and short (landscape phone) screens: keep everything on screen */
+.reset-btn { width: 44px; min-width: 44px; padding: 10px; }
+@media (max-height: 520px) {
+  .stage { padding: 8px 20px 0; }
+  .book { height: 56vh; }
+  .controls { margin-top: 8px; gap: 8px; }
+  .nav, .lang-btn { min-height: 36px; padding: 6px 12px; font-size: 0.9rem; }
+  .reset-btn { width: 36px; min-width: 36px; }
+}
+
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1B3558">
@@ -1033,7 +1043,7 @@ const SITE_DATA = {
       total: "المجموع", close: "إغلاق",
       whatsappMsg: "السلام عليكم، أبغى أحجز:",
       waLabel: "واتساب", igLabel: "انستغرام",
-      view: "عرض بالحجم الكامل", zoomIn: "تكبير", zoomOut: "تصغير", closeView: "إغلاق"
+      view: "عرض بالحجم الكامل", resetAria: "رجوع للبداية", zoomIn: "تكبير", zoomOut: "تصغير", closeView: "إغلاق"
     },
     en: {
       dir: "ltr",
@@ -1058,7 +1068,7 @@ const SITE_DATA = {
       total: "Total", close: "Close",
       whatsappMsg: "Hello, I'd like to book:",
       waLabel: "WhatsApp", igLabel: "Instagram",
-      view: "View full size", zoomIn: "Zoom in", zoomOut: "Zoom out", closeView: "Close"
+      view: "View full size", resetAria: "Back to start", zoomIn: "Zoom in", zoomOut: "Zoom out", closeView: "Close"
     }
   };
 
@@ -1648,6 +1658,22 @@ const SITE_DATA = {
   }
 
   window.addEventListener("resize", updateScrollHints);
+
+  // Reset button: brings everything back to its starting place
+  const resetBtn = el("button", "nav reset-btn",
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>');
+  resetBtn.addEventListener("click", function () {
+    closeLightbox();
+    toggleCart(false);
+    document.querySelectorAll(".offer-front, .offer-scroll").forEach(function (s) {
+      s.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    window.scrollTo(0, 0);
+    updateScrollHints();
+  });
+  resetBtn.setAttribute("aria-label", t().resetAria);
+  resetBtn.setAttribute("title", t().resetAria);
+  document.querySelector(".controls").appendChild(resetBtn);
 
   // ---------- Start ----------
   applyStaticText();
