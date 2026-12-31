@@ -727,6 +727,11 @@ html, body {
   flex-shrink: 0;
 }
 
+/* Offer info on the poster page (dates, route, notes) */
+.offer-info { width: 100%; text-align: center; margin-bottom: 8px; flex-shrink: 0; }
+.offer-info .meta { margin-bottom: 2px; }
+.offer-info .notes { margin-bottom: 0; }
+
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1B3558">
@@ -1088,6 +1093,16 @@ const SITE_DATA = {
     }).join("") + '</div>';
   }
 
+  function offerInfo(o) {
+    const meta = [pick(o.dates, o.dates_en), o.meta ? pick(o.meta, o.meta_en) : ""]
+      .filter(Boolean).join(" · ");
+    return '<div class="offer-info">' +
+      '<p class="meta">' + meta + '</p>' +
+      (o.route ? '<p class="meta">' + pick(o.route, o.route_en) + '</p>' : '') +
+      '<p class="notes">' + pick(o.notes, o.notes_en) + '</p>' +
+      '</div>';
+  }
+
   function offerDetails(o) {
     const meta = [pick(o.dates, o.dates_en), o.meta ? pick(o.meta, o.meta_en) : ""]
       .filter(Boolean).join(" · ");
@@ -1114,12 +1129,15 @@ const SITE_DATA = {
     // 2. One leaf per offer: poster on the front, prices + buttons on the back
     d.offers.forEach(function (o) {
       leaves.push({
-        front: '<div class="offer-front"><h3 class="front-title">' + offerTitle(o) + '</h3>' +
+        front: '<div class="offer-front">' +
+               '<h3 class="front-title">' + offerTitle(o) + '</h3>' +
                '<div class="poster-frame"><div class="poster-box">' +
                '<img class="poster" src="' + o.image + '" alt="' + offerTitle(o) + '">' +
                '<button class="zoom-btn" aria-label="' + t().view + '" title="' + t().view + '">' + ENTER_ICON + '</button>' +
-               '</div></div>' + offerTiers(o) + '</div>',
-        back: offerDetails(o),
+               '</div></div>' +
+               offerInfo(o) + offerTiers(o) +
+               '</div>',
+        back: '',
         frontClass: "poster-face",
         backClass: "offer-back"
       });
@@ -1157,9 +1175,10 @@ const SITE_DATA = {
       }
       const back = el("div", "face back " + (leaf.backClass || ""), leaf.back);
       sheet.appendChild(back);
-      if (leaf.backClass === "offer-back") {
+      const backScroll = back.querySelector(".offer-scroll");
+      if (backScroll) {
         back.appendChild(el("div", "scroll-hint", SCROLL_ICON));
-        back.querySelector(".offer-scroll").addEventListener("scroll", updateScrollHints);
+        backScroll.addEventListener("scroll", updateScrollHints);
       }
       sheet.style.zIndex = total - i;
       sheet.addEventListener("click", function (e) {
