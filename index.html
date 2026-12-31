@@ -480,6 +480,9 @@ html, body {
 }
 
 </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1B3558">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
 
@@ -1122,6 +1125,11 @@ const SITE_DATA = {
     const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     alert(isIos ? t().installIos : t().installOther);
   });
+
+  // Service worker: lets browsers offer "install as app" (needs https hosting)
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
 
   // ---------- Start ----------
   applyStaticText();
