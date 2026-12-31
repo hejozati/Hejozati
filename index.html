@@ -1383,6 +1383,24 @@ const SITE_DATA = {
 
   function updateCartBadge() {
     cartBtn.textContent = t().cart + " (" + cartCount() + ")";
+    saveCart();
+  }
+
+  // Keep the cart on this device, so it is still there after closing the page
+  const STORE_KEY = "hejozati-cart";
+  function saveCart() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(cart)); } catch (e) {}
+  }
+  function loadCart() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+      cart = saved.filter(function (i) {
+        const o = offerById(i.offerId);
+        return o && o.tiers[i.tierIdx] && i.qty >= 1;
+      }).map(function (i) {
+        return { key: i.offerId + "|" + i.tierIdx, offerId: i.offerId, tierIdx: i.tierIdx, qty: Math.min(99, i.qty) };
+      });
+    } catch (e) { cart = []; }
   }
 
   // The poster flies from the button into the cart, then the cart button bumps
@@ -1679,6 +1697,7 @@ const SITE_DATA = {
   document.querySelector(".controls").appendChild(resetBtn);
 
   // ---------- Start ----------
+  loadCart();
   applyStaticText();
   buildBook();
   render(true);
