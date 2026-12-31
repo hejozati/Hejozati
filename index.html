@@ -566,6 +566,8 @@ html, body {
   padding: 14px 16px 12px;
   box-sizing: border-box;
   overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 .offer-front .poster {
   width: auto;
@@ -583,6 +585,17 @@ html, body {
 .offer-front .tier-price { font-size: 1.02rem; }
 .offer-front .tier-unit { display: none; }
 .offer-front .add-btn { width: 40px; height: 40px; }
+
+/* Phones: make the poster page fit without needing to scroll */
+@media (max-width: 700px) {
+  .offer-front { padding: 10px 10px 8px; }
+  .offer-front .poster { max-height: 42%; margin-bottom: 8px; }
+  .offer-front .tiers { gap: 6px; }
+  .offer-front .tier { padding: 5px 8px; }
+  .offer-front .tier-label { font-size: 0.8rem; }
+  .offer-front .tier-price { font-size: 0.95rem; }
+  .offer-front .add-btn { width: 36px; height: 36px; }
+}
 
 </style>
   <link rel="manifest" href="manifest.webmanifest">
