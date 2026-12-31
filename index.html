@@ -1240,7 +1240,7 @@ const SITE_DATA = {
           const sc = sb.closest(".face").querySelector(".offer-front, .offer-scroll");
           if (sc) {
             if (sb.classList.contains("scroll-up")) sc.scrollTo({ top: 0, behavior: "smooth" });
-            else sc.scrollBy({ top: sc.clientHeight * 0.6, behavior: "smooth" });
+            else sc.scrollBy({ top: Math.max(90, sc.clientHeight * 0.3), behavior: "smooth" });
           }
           return;
         }
