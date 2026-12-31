@@ -1,6 +1,6 @@
 {
-  "name": "حجوزاتي",
-  "short_name": "حجوزاتي",
+  "name": "حجوزاتي | Hejozati Travel",
+  "short_name": "حجوزاتي | Hejozati",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
