@@ -825,6 +825,22 @@ html, body {
 /* Leave room at the bottom so the up/down arrows never cover prices or amounts */
 .offer-front { padding-bottom: 64px; }
 
+/* Cart: wide, square-cornered WhatsApp send button with the icon in the middle */
+.cart-foot .send-btn {
+  width: 100%;
+  height: 54px;
+  border-radius: 0;
+  background: var(--navy);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.cart-foot .send-btn svg { width: 30px; height: 30px; }
+.cart-foot .send-btn:hover { background: var(--teal); }
+.cart-foot .send-btn:disabled { opacity: 0.5; background: var(--navy); }
+
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1B3558">
@@ -1577,7 +1593,9 @@ const SITE_DATA = {
     foot.innerHTML = "";
     foot.appendChild(el("div", "cart-total",
       "<span>" + x.total + "</span><span>" + money(cartTotal()) + "</span>"));
-    const send = el("button", "send-btn", x.send);
+    const send = el("button", "send-btn", WA_ICON);
+    send.setAttribute("aria-label", x.send);
+    send.setAttribute("title", x.send);
     send.disabled = !cart.length;
     send.addEventListener("click", sendWhatsApp);
     foot.appendChild(send);
