@@ -288,7 +288,7 @@ html, body {
   pointer-events: none;
   animation: hint-bounce 1.2s ease-in-out infinite;
 }
-.face.offer-back.has-more .scroll-hint { display: flex; }
+.face.has-more .scroll-hint { display: flex; }
 @keyframes hint-bounce {
   0%, 100% { transform: translate(-50%, 0); }
   50% { transform: translate(-50%, 6px); }
@@ -845,7 +845,7 @@ const SITE_DATA = {
 
   // Show the "scroll down" arrow only on pages that still have content below
   function updateScrollHints() {
-    document.querySelectorAll(".offer-scroll").forEach(function (s) {
+    document.querySelectorAll(".offer-scroll, .offer-front").forEach(function (s) {
       const more = s.scrollHeight > s.clientHeight + 4 && s.scrollTop + s.clientHeight < s.scrollHeight - 6;
       s.parentElement.classList.toggle("has-more", more);
     });
@@ -963,7 +963,12 @@ const SITE_DATA = {
 
     leaves.forEach(function (leaf, i) {
       const sheet = el("div", "sheet");
-      sheet.appendChild(el("div", "face front " + (leaf.frontClass || ""), leaf.front));
+      const front = el("div", "face front " + (leaf.frontClass || ""), leaf.front);
+      sheet.appendChild(front);
+      if (leaf.frontClass === "poster-face") {
+        front.appendChild(el("div", "scroll-hint", SCROLL_ICON));
+        front.querySelector(".offer-front").addEventListener("scroll", updateScrollHints);
+      }
       const back = el("div", "face back " + (leaf.backClass || ""), leaf.back);
       sheet.appendChild(back);
       if (leaf.backClass === "offer-back") {
