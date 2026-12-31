@@ -285,7 +285,8 @@ html, body {
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 12px rgba(27, 53, 88, 0.3);
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   animation: hint-bounce 1.2s ease-in-out infinite;
 }
 .face.has-more .scroll-hint { display: flex; }
@@ -597,6 +598,75 @@ html, body {
   .offer-front .add-btn { width: 36px; height: 36px; }
 }
 
+/* Poster zoom button (top-right of poster page) */
+.zoom-btn {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: var(--navy);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(27, 53, 88, 0.3);
+  z-index: 2;
+}
+.zoom-btn:hover { background: var(--teal); }
+
+/* Viewer: scrollable stage, zoom buttons, exit button */
+.lightbox .lb-stage {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  display: flex;
+}
+.lightbox .lb-stage img {
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.lightbox .lb-stage img.zoomed { max-width: none; max-height: none; }
+.lightbox .lb-close {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--teal);
+  color: var(--white);
+  font-size: 0;
+}
+.lightbox .lb-close:hover { background: var(--white); color: var(--teal); }
+.lightbox .lb-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+}
+.lightbox .lb-zoom {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.lightbox .lb-zoom:hover { background: var(--teal); color: var(--white); }
+
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1B3558">
@@ -816,7 +886,8 @@ const SITE_DATA = {
       cartEmpty: "السلة فاضية. اختار عرض وخذه.",
       total: "المجموع", close: "إغلاق",
       whatsappMsg: "السلام عليكم، أبغى أحجز:",
-      waLabel: "واتساب", igLabel: "انستغرام"
+      waLabel: "واتساب", igLabel: "انستغرام",
+      view: "عرض بالحجم الكامل", zoomIn: "تكبير", zoomOut: "تصغير", closeView: "إغلاق"
     },
     en: {
       dir: "ltr",
@@ -839,7 +910,8 @@ const SITE_DATA = {
       cartEmpty: "Your cart is empty. Pick an offer to add it here.",
       total: "Total", close: "Close",
       whatsappMsg: "Hello, I'd like to book:",
-      waLabel: "WhatsApp", igLabel: "Instagram"
+      waLabel: "WhatsApp", igLabel: "Instagram",
+      view: "View full size", zoomIn: "Zoom in", zoomOut: "Zoom out", closeView: "Close"
     }
   };
 
@@ -867,6 +939,9 @@ const SITE_DATA = {
   const WA_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 8.8c0 3 2.6 5.6 5.6 5.6l.9-1.1-1.9-1-.7.7c-.9-.4-1.9-1.4-2.3-2.3l.7-.7-1-1.9z" fill="currentColor" stroke="none"/></svg>';
   const IG_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>';
 
+  const ENTER_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const EXIT_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+
   function t() { return T[lang]; }
   function pick(ar, en) { return lang === "en" && en ? en : ar; }
   function money(n) { return Number(n).toLocaleString("en-US") + " " + t().currency; }
@@ -884,18 +959,52 @@ const SITE_DATA = {
 
   // ---------- Image viewer (tap a poster to see it full size) ----------
 
+  let lbZoom = 1;
+
+  function setZoom(z) {
+    const box = document.getElementById("lightbox");
+    if (!box) return;
+    lbZoom = Math.max(1, Math.min(3, z));
+    const img = box.querySelector("img");
+    img.classList.toggle("zoomed", lbZoom > 1);
+    img.style.width = lbZoom > 1 ? (lbZoom * 100) + "%" : "";
+  }
+
   function openLightbox(src, alt) {
     let box = document.getElementById("lightbox");
     if (!box) {
       box = el("div", "lightbox");
-      box.appendChild(el("img"));
-      box.appendChild(el("button", "lb-close", "✕"));
-      box.addEventListener("click", closeLightbox);
+      box.id = "lightbox";
+      const stage = el("div", "lb-stage");
+      stage.appendChild(el("img"));
+      box.appendChild(stage);
+
+      const exit = el("button", "lb-close", EXIT_ICON);
+      exit.setAttribute("aria-label", t().closeView);
+      exit.addEventListener("click", closeLightbox);
+      box.appendChild(exit);
+
+      const controls = el("div", "lb-controls");
+      const zOut = el("button", "lb-zoom", "−");
+      const zIn = el("button", "lb-zoom", "+");
+      zOut.setAttribute("aria-label", t().zoomOut);
+      zIn.setAttribute("aria-label", t().zoomIn);
+      zOut.addEventListener("click", function () { setZoom(lbZoom - 0.5); });
+      zIn.addEventListener("click", function () { setZoom(lbZoom + 0.5); });
+      controls.appendChild(zOut);
+      controls.appendChild(zIn);
+      box.appendChild(controls);
+
+      // Clicking the dark background (not the picture) closes the viewer
+      box.addEventListener("click", function (e) {
+        if (e.target === box || e.target === stage) closeLightbox();
+      });
       document.body.appendChild(box);
     }
     const img = box.querySelector("img");
     img.src = src;
     img.alt = alt || "";
+    setZoom(1);
     box.classList.add("open");
   }
 
@@ -981,6 +1090,10 @@ const SITE_DATA = {
       if (leaf.frontClass === "poster-face") {
         front.appendChild(el("div", "scroll-hint", SCROLL_ICON));
         front.querySelector(".offer-front").addEventListener("scroll", updateScrollHints);
+        const zoom = el("button", "zoom-btn", ENTER_ICON);
+        zoom.setAttribute("aria-label", t().view);
+        zoom.setAttribute("title", t().view);
+        front.appendChild(zoom);
       }
       const back = el("div", "face back " + (leaf.backClass || ""), leaf.back);
       sheet.appendChild(back);
@@ -990,6 +1103,12 @@ const SITE_DATA = {
       }
       sheet.style.zIndex = total - i;
       sheet.addEventListener("click", function (e) {
+        const hint = e.target.closest(".scroll-hint");
+        if (hint) {                                        // arrow: scroll the page down
+          const sc = hint.parentElement.querySelector(".offer-front, .offer-scroll");
+          if (sc) sc.scrollBy({ top: sc.clientHeight * 0.6, behavior: "smooth" });
+          return;
+        }
         if (e.target.closest("button, a")) return;        // buttons and links do their own job
         if (e.target.classList.contains("poster")) {       // poster: open it full size
           openLightbox(e.target.src, e.target.alt);
@@ -1262,6 +1381,14 @@ const SITE_DATA = {
 
   cartBtn.addEventListener("click", function () { toggleCart(); });
   cartPanel.querySelector(".cart-close").addEventListener("click", function () { toggleCart(false); });
+
+  // Zoom icon on a poster opens it full size
+  book.addEventListener("click", function (e) {
+    const z = e.target.closest(".zoom-btn");
+    if (!z) return;
+    const img = z.parentElement.querySelector(".poster");
+    openLightbox(img.src, img.alt);
+  });
 
   // "Get offer" buttons inside the book
   book.addEventListener("click", function (e) {
