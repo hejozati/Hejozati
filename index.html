@@ -717,6 +717,16 @@ html, body {
   .offer-front .poster-frame { height: 42%; margin-bottom: 8px; }
 }
 
+/* Offer name shown on its own poster page, above the poster */
+.front-title {
+  color: var(--navy);
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+  margin: 0 0 8px;
+  flex-shrink: 0;
+}
+
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1B3558">
@@ -1104,7 +1114,8 @@ const SITE_DATA = {
     // 2. One leaf per offer: poster on the front, prices + buttons on the back
     d.offers.forEach(function (o) {
       leaves.push({
-        front: '<div class="offer-front"><div class="poster-frame"><div class="poster-box">' +
+        front: '<div class="offer-front"><h3 class="front-title">' + offerTitle(o) + '</h3>' +
+               '<div class="poster-frame"><div class="poster-box">' +
                '<img class="poster" src="' + o.image + '" alt="' + offerTitle(o) + '">' +
                '<button class="zoom-btn" aria-label="' + t().view + '" title="' + t().view + '">' + ENTER_ICON + '</button>' +
                '</div></div>' + offerTiers(o) + '</div>',
