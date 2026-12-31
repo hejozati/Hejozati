@@ -790,6 +790,28 @@ html, body {
   letter-spacing: 0.5px;
 }
 
+/* Welcome line: smaller and elegant, with a soft divider above and below */
+.brand-line {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.8;
+  letter-spacing: 0.3px;
+  padding: 0 18px;
+  position: relative;
+}
+.brand-line::before,
+.brand-line::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  background: var(--teal);
+  margin: 0 auto;
+  border-radius: 2px;
+}
+.brand-line::before { margin-bottom: 12px; }
+.brand-line::after { margin-top: 12px; }
+
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1B3558">
