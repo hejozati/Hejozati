@@ -844,6 +844,8 @@ html, body {
 .phone-link { color: inherit; text-decoration: none; direction: ltr; unicode-bidi: isolate; }
 .phone-link:hover { color: var(--teal); text-decoration: underline; }
 
+.phone-label { margin-bottom: 0.2rem; }
+
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1B3558">
@@ -1049,7 +1051,7 @@ const SITE_DATA = {
       welcome: "أهلاً بك",
       brand: 'حجوزاتي <span>سافر</span>',
       welcomeText: "اقلب الصفحات واختر العرض اللي يعجبك، وأضفه للسلة.",
-      phoneLabel: "الهاتف:", whatsappLabel: "واتساب:", instaLabel: "انستقرام:",
+      phoneLabel: "الهاتف", whatsappLabel: "واتساب:", instaLabel: "انستقرام:",
       contactTitle: "تواصل معنا",
       rights: "جميع الحقوق محفوظة",
       title: "حجوزاتي للسفر | Hejozati Travel",
@@ -1074,7 +1076,7 @@ const SITE_DATA = {
       welcome: "Welcome",
       brand: 'Hejozati <span>Travel</span>',
       welcomeText: "Flip through the pages, pick an offer and add it to your cart.",
-      phoneLabel: "Phone:", whatsappLabel: "WhatsApp:", instaLabel: "Instagram:",
+      phoneLabel: "Phone", whatsappLabel: "WhatsApp:", instaLabel: "Instagram:",
       contactTitle: "Contact us",
       rights: "All rights reserved",
       title: "Hejozati Travel",
@@ -1274,7 +1276,7 @@ const SITE_DATA = {
     // 3. Closing leaf: contact + back cover
     leaves.push({
       front: '<h2>' + x.contactTitle + '</h2>' +
-             '<p><strong>' + x.phoneLabel + '</strong> <a class="phone-link" href="tel:' + d.phone.replace(/\s+/g, '') + '">' + d.phone + '</a></p>' +
+             '<p class="phone-label"><strong>' + x.phoneLabel + '</strong></p><p><a class="phone-link" href="tel:' + d.phone.replace(/\s+/g, '') + '">' + d.phone + '</a></p>' +
              '<div class="social">' +
                '<a class="social-btn" href="https://wa.me/' + d.whatsapp + '" target="_blank" rel="noopener" aria-label="' + x.waLabel + '">' + WA_ICON + '<span>' + x.waLabel + '</span></a>' +
                '<a class="social-btn" href="' + d.instagramUrl + '" target="_blank" rel="noopener" aria-label="' + x.igLabel + '">' + IG_ICON + '<span>' + x.igLabel + '</span></a>' +
