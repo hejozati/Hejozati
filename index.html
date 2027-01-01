@@ -841,6 +841,9 @@ html, body {
 .cart-foot .send-btn:hover { background: var(--teal); }
 .cart-foot .send-btn:disabled { opacity: 0.5; background: var(--navy); }
 
+.phone-link { color: inherit; text-decoration: none; direction: ltr; unicode-bidi: isolate; }
+.phone-link:hover { color: var(--teal); text-decoration: underline; }
+
 </style>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#1B3558">
@@ -1271,7 +1274,7 @@ const SITE_DATA = {
     // 3. Closing leaf: contact + back cover
     leaves.push({
       front: '<h2>' + x.contactTitle + '</h2>' +
-             '<p><strong>' + x.phoneLabel + '</strong> ' + d.phone + '</p>' +
+             '<p><strong>' + x.phoneLabel + '</strong> <a class="phone-link" href="tel:' + d.phone.replace(/\s+/g, '') + '">' + d.phone + '</a></p>' +
              '<div class="social">' +
                '<a class="social-btn" href="https://wa.me/' + d.whatsapp + '" target="_blank" rel="noopener" aria-label="' + x.waLabel + '">' + WA_ICON + '<span>' + x.waLabel + '</span></a>' +
                '<a class="social-btn" href="' + d.instagramUrl + '" target="_blank" rel="noopener" aria-label="' + x.igLabel + '">' + IG_ICON + '<span>' + x.igLabel + '</span></a>' +
